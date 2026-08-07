@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package auramixer.actions;
+
+import "google/protobuf/empty.proto";
+
+// Mixer entity state (channel, group, output, or main bus)
+message MixerEntityState {
+  string id = 1;
+  string name = 2;
+  string kind = 3;  // "channel", "group", "output", "mainBus"
+  bool muted = 4;
+  bool soloed = 5;
+  float fader_db = 6;
+}
+
+// Snapshot of all mixer entities
+message MixerStateSnapshot {
+  repeated MixerEntityState entities = 1;
+}
+
+// Actions Service - Query mixer state
+service ActionsService {
+  // Stream mixer state (channels, groups, outputs with IDs and names)
+  rpc StreamState(google.protobuf.Empty) returns (stream MixerStateSnapshot);
+}

@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package auramixer;
+
+// Empty message for void returns
+message Empty {}
+
+// Channel identifier request
+message ChannelIdRequest {
+  string channel_id = 1;
+}
+
+// Channel + dB value (for faders, gains)
+message ChannelDbRequest {
+  string channel_id = 1;
+  float db = 2;
+}
+
+// Channel + float value (for pan, etc.)
+message ChannelFloatRequest {
+  string channel_id = 1;
+  float value = 2;
+}
+
+// Channel + bool value (for pad, etc.)
+message ChannelBoolRequest {
+  string channel_id = 1;
+  bool value = 2;
+}
+
+// Channel + key/value pair
+message ChannelKeyValueRequest {
+  string channel_id = 1;
+  string key = 2;
+  float value = 3;
+}
+
+// FX insert parameter
+message FxInsertParamRequest {
+  string channel_id = 1;
+  string insert_id = 2;
+  string key = 3;
+  float value = 4;
+}
+
+// Speaker gains (for surround)
+message SpeakerGainsRequest {
+  string channel_id = 1;
+  repeated float gains = 2;
+}
+
+// Stereo spatial parameters
+message StereoSpatialRequest {
+  string channel_id = 1;
+  float width = 2;
+  float haas_ms = 3;
+  float ms_ratio = 4;
+}
+
+// Point source (binaural HRTF)
+message PointSourceRequest {
+  string channel_id = 1;
+  float azimuth = 2;
+  float elevation = 3;
+  float distance = 4;
+  float attenuation = 5;
+}
+
+// Capture mode info response
+message CaptureModeInfo {
+  string mode = 1;
+}
+
+// Sample rate info response
+message SampleRateInfo {
+  int32 sample_rate = 1;
+}
+
+// App loopback status response
+message AppLoopbackStatus {
+  bool is_active = 1;
+  int32 process_id = 2;
+}
+
+// Channels Service - Control input channels
+service ChannelsService {
+  // Set channel fader level in dB
+  rpc SetFader(ChannelDbRequest) returns (Empty);
+
+  // Set input gain
+  rpc SetInputGain(ChannelDbRequest) returns (Empty);
+
+  // Set pad on/off
+  rpc SetPad(ChannelBoolRequest) returns (Empty);
+
+  // Set pan position
+  rpc SetPan(ChannelFloatRequest) returns (Empty);
+
+  // Set gate parameter
+  rpc SetGateParam(ChannelKeyValueRequest) returns (Empty);
+
+  // Set compressor parameter
+  rpc SetCompParam(ChannelKeyValueRequest) returns (Empty);
+
+  // Set FX insert parameter
+  rpc SetFxInsertParam(FxInsertParamRequest) returns (Empty);
+
+  // Set speaker gains
+  rpc SetSpeakerGains(SpeakerGainsRequest) returns (Empty);
+
+  // Set treble soften
+  rpc SetTrebleSoften(ChannelFloatRequest) returns (Empty);
+
+  // Set stereo spatial parameters
+  rpc SetStereoSpatial(StereoSpatialRequest) returns (Empty);
+
+  // Set point source positioning
+  rpc SetPointSource(PointSourceRequest) returns (Empty);
+
+  // Get capture mode info
+  rpc GetCaptureModeInfo(ChannelIdRequest) returns (CaptureModeInfo);
+
+  // Get capture sample rate
+  rpc GetCaptureSampleRate(ChannelIdRequest) returns (SampleRateInfo);
+
+  // Get app loopback status
+  rpc GetAppLoopbackStatus(ChannelIdRequest) returns (AppLoopbackStatus);
+}
