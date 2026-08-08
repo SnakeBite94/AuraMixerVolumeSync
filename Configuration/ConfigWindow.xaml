@@ -1,0 +1,109 @@
+<Window x:Class="AuraMixerVolumeSync.ConfigWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aura Mixer Volume Sync - Configuration"
+        Width="480"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Status Section -->
+        <GroupBox Grid.Row="0" Header="Status" Foreground="#0078D7" Margin="0,0,0,15">
+            <TextBlock Text="{Binding StatusText}"
+                       Margin="10"
+                       FontSize="12"/>
+        </GroupBox>
+
+        <!-- API Port -->
+        <Grid Grid.Row="1" Margin="0,0,0,5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Label Content="API Port:" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="2" Text="(Default: 51477)"
+                       Foreground="Gray" VerticalAlignment="Center" Margin="10,0,0,0"/>
+        </Grid>
+
+        <!-- Audio Device -->
+        <Grid Grid.Row="2" Margin="0,0,0,5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Label Content="Audio Device:" VerticalAlignment="Center"/>
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding AudioDevices}"
+                      SelectedItem="{Binding SelectedDevice}"
+                      VerticalAlignment="Center"/>
+            <Button Grid.Column="2" Content="⟲" Width="22" Height="22" Padding="0 -5 0 0"
+                    FontSize="20" Margin="5,2,0,3"
+                    Command="{Binding RefreshDevicesCommand}"/>
+        </Grid>
+
+        <!-- Bearer Token -->
+        <Label Grid.Row="3" Content="Bearer Token:" Margin="0,5,0,0"/>
+        <TextBox Grid.Row="4"
+                 VerticalContentAlignment="Center"
+                 Text="{Binding BearerToken, UpdateSourceTrigger=PropertyChanged}"
+                 FontFamily="Consolas" FontSize="12"
+                 Height="25" Margin="0,0,0,10"/>
+
+        <!-- Channel -->
+        <Label Grid.Row="5" Content="Aura Mixer Channel:"/>
+        <Grid Grid.Row="6" Margin="0,0,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox ItemsSource="{Binding Channels}"
+                      SelectedItem="{Binding SelectedChannel}"
+                      IsEnabled="{Binding ChannelPickerEnabled}"
+                      VerticalAlignment="Center"/>
+            <Button Grid.Column="1"  Content="⟲" Width="22" Height="22" Padding="0 -5 0 0"
+                    FontSize="20" Margin="5,2,0,3"
+                    Command="{Binding LoadChannelsCommand}"/>
+        </Grid>
+
+        <TextBlock Grid.Row="7" Text="💡 Click ⟲ to discover available channels"
+                   Foreground="Gray" FontSize="11" Margin="0,0,0,15"/>
+
+        <!-- Options -->
+        <StackPanel Grid.Row="8" Margin="0,0,0,5">
+            <CheckBox Content="Start with Windows"
+                      IsChecked="{Binding AutostartEnabled}"
+                      Margin="0,0,0,8"/>
+            <CheckBox Content="Show balloon notifications"
+                      IsChecked="{Binding ShowNotifications}"/>
+        </StackPanel>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="10" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button Content="Test Connection" Width="120" Height="30" Margin="0,0,10,0"
+                    Command="{Binding TestConnectionCommand}"/>
+            <Button Content="Save" Width="80" Height="30" Margin="0,0,10,0"
+                    IsDefault="True"
+                    Command="{Binding SaveCommand}"/>
+            <Button Content="Cancel" Width="70" Height="30"
+                    IsCancel="True"
+                    Command="{Binding CancelCommand}"/>
+        </StackPanel>
+    </Grid>
+</Window>

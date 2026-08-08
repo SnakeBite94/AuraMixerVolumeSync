@@ -5,19 +5,22 @@ Syncs any Windows audio device volume with Aura Mixer's loopback channel in real
 ## Features
 
 - ✅ Real-time volume sync: Windows audio device → Aura Mixer channel
+- ✅ WPF UI with MVVM architecture
 - ✅ System tray application (no console window)
 - ✅ Uses Aura Mixer's official Open API (gRPC)
+- ✅ Auto-discovery of audio devices and channels
 - ✅ Configurable audio device and channel selection
+- ✅ Live status display (sync state, last sync time, count)
 - ✅ Low CPU usage (event-driven, not polling)
 - ✅ Handles mute state
+- ✅ Configurable balloon notifications
 
 ## Requirements
 
 - **Windows 10/11**
 - **.NET 10 Runtime** (or SDK for building)
-- **Aura Mixer** (v0.5.1-beta or newer)
+- **Aura Mixer Premium** (v0.5.1-beta or newer; Open API is a Premium feature)
 - **An audio loopback device** (e.g., VB-Audio Virtual Cable, or any other loopback)
-- **Aura Mixer Open API enabled** (Premium feature)
 
 ## Setup Instructions
 
@@ -37,50 +40,59 @@ Install **VB-Audio Virtual Cable** or use any other audio loopback device of you
 
 1. Set your loopback device as your Windows default playback device (or just have it enabled)
 2. In Aura Mixer, create a **Loopback channel** from your audio device
-3. Route this channel to your desired outputs
+3. Route this channel to your desired outputs (multiple headphones/speakers for example)
 
 ### 4. Configure AuraMixerVolumeSync
 
 1. Run **AuraMixerVolumeSync.exe**
 2. The app will appear in your system tray
-3. **Right-click the tray icon → Configure...**
-4. Enter:
-   - **API Port**: 51477 (or your custom port)
-   - **Audio Device**: Name of your loopback device (e.g., "VB-Audio Virtual Cable")
+3. **Double-click the tray icon** (or right-click → Configure...)
+4. The configuration window will automatically:
+   - Load your **Windows default audio device**
+   - Load available **channels** from Aura Mixer (if token is already saved)
+   - Select your previously saved channel
+5. On first run, enter:
+   - **API Port**: 51477 (default)
+   - **Audio Device**: Auto-selected to Windows default (or pick manually with ⟲ button)
    - **Bearer Token**: Paste from Aura Mixer → Settings → Integrations
-5. Click **"Load Channels"** to discover available Aura channels
-6. Select your loopback channel from the dropdown
-7. (Optional) Click **"Test Connection"** to verify the setup
-8. Click **"Save"**
+6. Click the **⟲ button** next to Channel to discover available channels
+7. Select your loopback channel from the dropdown
+8. (Optional) Click **"Test Connection"** to verify (you'll hear the volume change)
+9. Click **"Save"**
 
 The app will now sync volume changes in real-time!
 
 ## Usage
 
+**Double-click tray icon:**
+- Opens configuration window with live status
+
 **Right-click tray icon:**
 - ✅ **Sync Enabled** - Toggle sync on/off
-- ⚙️ **Configure...** - Open configuration dialog to change settings
+- ⚙️ **Configure...** - Open configuration dialog
 - ❌ **Exit** - Close the application
 
-**Double-click tray icon:**
-- Shows sync status and statistics
+**Configuration window:**
+- 🟢 Live sync status (running/stopped, last sync time, count)
+- Auto-loads channels and devices
+- Test connection with audible feedback
 
 ## How It Works
 
 ```
-Windows Volume Slider (Configured Audio Device)
+  Windows Volume Slider (Configured Audio Device)
          ↓
   [Windows Core Audio API]
          ↓
   [WindowsAudioMonitor] - Detects volume changes
          ↓
-     [SyncService] - Converts linear → dB
+  [SyncService] - Converts linear → dB
          ↓
-   [AuraGrpcClient] - gRPC call
+  [AuraGrpcClient] - gRPC call
          ↓
   Aura Mixer API (HTTP/2 + Bearer auth)
          ↓
-  Sets selected channel fader in Aura Mixer
+  Sets volume on selected channel fader in Aura Mixer
 ```
 
 ## Troubleshooting
@@ -117,49 +129,37 @@ cd AuraMixerVolumeSync
 # Restore packages
 dotnet restore
 
-# Build
+# Build (Debug)
 dotnet build
 
-# Run
-dotnet run
-```
+# Build (Release)
+dotnet build -c Release
 
-## Project Structure
+# Publish single-file executable
+dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
 
-```
-AuraMixerVolumeSync/
-├── Program.cs              - Main entry & tray app
-├── WindowsAudioMonitor.cs  - Windows volume listener (COM API)
-├── AuraGrpcClient.cs       - gRPC client for Aura Mixer
-├── SyncService.cs          - Sync coordination
-├── Protos/
-│   └── channels.proto      - gRPC service definition
-└── api-discovery/
-    └── 00-API-INFO.md      - API documentation from decompiling
+# Output: bin\Release\net10.0-windows\win-x64\publish\AuraMixerVolumeSync.exe
 ```
 
 ## Technical Details
 
+- **UI Framework**: WPF MVVM
 - **gRPC Protocol**: HTTP/2 with Bearer token authentication
 - **Windows Audio API**: Core Audio COM interfaces (IAudioEndpointVolumeCallback)
 - **Volume Conversion**: Linear (0-1) → dB using `20 * log10(volume)`
 - **Threading**: Async/await with SemaphoreSlim for sync safety
+- **Tray Icon**: Hardcodet.NotifyIcon.Wpf (v2.0.0)
 
 ## Known Limitations
 
 - ⚠️ One-way sync only (Windows → Aura, not Aura → Windows)
-- ⚠️ Requires Aura Mixer Premium (Open API feature)
-
-## Future Enhancements
-
-- [ ] Bidirectional sync (Aura → Windows too)
-- [ ] Multiple device support
-- [ ] Sync presets/profiles
+- ⚠️ Aura Mixer GUI faders don't update visually (but volume does change - this is an Aura Mixer limitation)
 
 ## Credits
 
+- Inspired by [volume_control_for_voicemeeter](https://github.com/not-holar/volume_control_for_voicemeeter) by not-holar
 - **Aura Mixer** by Ngs - https://aura-mixer.com
-- **VB-Audio Virtual Cable** by VB-Audio Software
+- **Hardcodet.NotifyIcon.Wpf** - WPF tray icon library
 - **gRPC** by Google
 
 ## License
